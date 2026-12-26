@@ -135,6 +135,11 @@
             );
           }
           particles.hideParticle(index);
+          render();
+          assert(
+            !pixels.some((value, i) => i % 4 === 1 && value > 100),
+            name + ' particle disappears when hidden',
+          );
         }
 
         // A known sRGB swatch must survive custom shaders and the normal frame.

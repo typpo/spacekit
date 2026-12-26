@@ -151,6 +151,13 @@ export function getOrbitShaderVertex() {
     void main() {
       vColor = fuzzColor;
 
+      // WebGL can clamp a zero point size to one pixel. Clip the point instead.
+      if (size <= 0.0) {
+        gl_Position = vec4(2.0, 0.0, 0.0, 1.0);
+        gl_PointSize = 1.0;
+        return;
+      }
+
       vec3 newpos = getPos() + origin;
       vec4 mvPosition = modelViewMatrix * vec4(newpos, 1.0);
       gl_Position = projectionMatrix * mvPosition;

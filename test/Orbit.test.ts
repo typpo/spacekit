@@ -29,6 +29,31 @@ describe('Hyperbolic orbit calculations', () => {
     expect(radius).toBeCloseTo(2.0249705285, 10);
   });
 
+  test.each([-10, -6, 6, 10])('handles hyperbolic anomaly %s', (F) => {
+    const e = 1.8;
+    const a = -1;
+    const epoch = 2451545;
+    const ma = e * Math.sinh(F) - F;
+    const n = 0.01;
+    const ephem = new Ephem({
+      a,
+      q: a * (1 - e),
+      e,
+      epoch,
+      i: 0,
+      om: 0,
+      w: 0,
+      ma,
+      n,
+      tp: epoch - ma / n,
+    });
+    const [x, y, z] = new Orbit(ephem).getPositionAtTime(epoch);
+
+    expect(x).toBeCloseTo(a * (Math.cosh(F) - e), 8);
+    expect(y).toBeCloseTo(-a * Math.sqrt(e * e - 1) * Math.sinh(F), 8);
+    expect(z).toBeCloseTo(0, 8);
+  });
+
   test('keeps the hyperbolic shader formula parenthesized', () => {
     expect(getOrbitShaderVertex()).toContain(
       'float v = 2.0 * atan(sqrt((e + 1.0) / (e - 1.0)) * tanh(F / 2.0));',

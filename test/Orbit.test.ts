@@ -1,8 +1,24 @@
 import { Ephem } from '../src/Ephem';
-import { Orbit } from '../src/Orbit';
+import { Orbit, OrbitType } from '../src/Orbit';
 import { getOrbitShaderVertex } from '../src/shaders';
 
 describe('Hyperbolic orbit calculations', () => {
+  test('uses the hyperbolic solver at eccentricity 1.2', () => {
+    const ephem = new Ephem({
+      e: 1.2,
+      q: 1,
+      i: 0,
+      om: 0,
+      w: 0,
+      ma: 0,
+      n: 0.01,
+      epoch: 2451545,
+      tp: 2451545,
+    });
+    expect(Orbit.getOrbitType(ephem)).toBe(OrbitType.HYPERBOLIC);
+    expect(new Orbit(ephem).getPositionAtTime(2451545)[0]).toBeCloseTo(1, 10);
+  });
+
   test("uses the corrected true-anomaly formula for 'Oumuamua", () => {
     const orbit = new Orbit(
       new Ephem(

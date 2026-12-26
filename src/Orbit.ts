@@ -668,7 +668,7 @@ export class Orbit {
     if (e >= 0.999 && e < 1.2) {
       return OrbitType.PARABOLIC;
     }
-    if (e > 1.2) {
+    if (e >= 1.2) {
       return OrbitType.HYPERBOLIC;
     }
     return OrbitType.ELLIPTICAL;

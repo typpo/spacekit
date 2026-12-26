@@ -1,3 +1,4 @@
+import { OrbitType } from './Orbit';
 import { getScaleFactor } from './Scale';
 
 /**
@@ -29,6 +30,7 @@ export function getOrbitShaderVertex() {
 
     attribute float a;
     attribute float e;
+    attribute float orbitType;
     attribute float i;
     attribute float om;
     attribute float wBar;
@@ -140,9 +142,9 @@ export function getOrbitShaderVertex() {
     }
 
     vec3 getPos() {
-      if (e > 0.9 && e < 1.2) {
+      if (orbitType == ${OrbitType.PARABOLIC}.0) {
         return getPosNearParabolic();
-      } else if (e > 1.2) {
+      } else if (orbitType == ${OrbitType.HYPERBOLIC}.0) {
         return getPosHyperbolic();
       }
       return getPosEllipsoid();

@@ -278,7 +278,8 @@ export class Orbit {
 
     const M = ma + n * d;
 
-    let F0 = M;
+    // e * sinh(F) - F = M. Start near the root even far from perihelion.
+    let F0 = Math.asinh(M / e);
     for (let count = 0; count < 100; count++) {
       const F1 =
         (M + e * (F0 * Math.cosh(F0) - Math.sinh(F0))) /
@@ -293,7 +294,7 @@ export class Orbit {
     const F = F0;
 
     const v = 2 * Math.atan(sqrt((e + 1) / (e - 1)) * Math.tanh(F / 2));
-    const r = (a * (1 - e * e)) / (1 + e * cos(v));
+    const r = a * (1 - e * Math.cosh(F));
 
     return this.vectorToHeliocentric(v, r);
   }

@@ -76,7 +76,7 @@ export function getOrbitShaderVertex() {
     }
 
     vec3 getPosHyperbolic() {
-      float F0 = M;
+      float F0 = sign(M) * asinh(abs(M) / e);
       for (int count = 0; count < 100; count++) {
         float F1 = (M + e * (F0 * cosh(F0) - sinh(F0))) / (e * cosh(F0) - 1.0);
         float lastdiff = abs(F1 - F0);
@@ -89,9 +89,7 @@ export function getOrbitShaderVertex() {
       float F = F0;
 
       float v = 2.0 * atan(sqrt((e + 1.0) / (e - 1.0)) * tanh(F / 2.0));
-      float r = ${getScaleFactor().toFixed(
-        1,
-      )} * (a * (1.0 - e * e)) / (1.0 + e * cos(v));
+      float r = ${getScaleFactor().toFixed(1)} * a * (1.0 - e * cosh(F));
 
       // Compute heliocentric coords.
       float i_rad = i;

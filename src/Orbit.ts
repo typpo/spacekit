@@ -327,23 +327,21 @@ export class Orbit {
       console.info('M=', M);
     }
 
-    // Estimate eccentric and true anom using iterative approx
-    let E0 = M;
-    for (let count = 0; count < 100; count++) {
-      const E1 = M + e * sin(E0);
-      const lastdiff = Math.abs(E1 - E0);
-      E0 = E1;
-
-      if (lastdiff < 0.0000001) {
+    // Solve E - e sin(E) = M with Newton's method. Starting toward
+    // aphelion avoids a tiny initial derivative for eccentric orbits.
+    let E = M + 0.85 * e * Math.sign(sin(M));
+    for (let count = 0; count < 15; count++) {
+      const step = (M - E + e * sin(E)) / (1 - e * cos(E));
+      E += step;
+      if (Math.abs(step) < 1e-12) {
         break;
       }
     }
-    const E = E0;
     const v = 2 * Math.atan(sqrt((1 + e) / (1 - e)) * Math.tan(E / 2));
 
     // Radius vector, in AU
     const a = eph.get('a');
-    const r = (a * (1 - e * e)) / (1 + e * cos(v));
+    const r = a * (1 - e * cos(E));
 
     return this.vectorToHeliocentric(v, r);
   }

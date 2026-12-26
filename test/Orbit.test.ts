@@ -35,3 +35,27 @@ describe('Hyperbolic orbit calculations', () => {
     );
   });
 });
+
+describe('Elliptical orbit calculations', () => {
+  test.each([-3.1, -0.18, 0.18, 3.1])(
+    'recovers the position on a high-eccentricity orbit at E = %s',
+    (E) => {
+      const e = 0.998;
+      const epoch = 2451545;
+      const ephem = new Ephem({
+        a: 1,
+        e,
+        epoch,
+        i: 0,
+        om: 0,
+        w: 0,
+        ma: E - e * Math.sin(E),
+      });
+      const [x, y, z] = new Orbit(ephem).getPositionAtTime(epoch);
+
+      expect(x).toBeCloseTo(Math.cos(E) - e, 10);
+      expect(y).toBeCloseTo(Math.sqrt(1 - e * e) * Math.sin(E), 10);
+      expect(z).toBeCloseTo(0, 10);
+    },
+  );
+});

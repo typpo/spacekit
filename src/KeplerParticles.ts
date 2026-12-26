@@ -33,6 +33,7 @@ interface ShaderAttributes {
   fuzzColor: THREE.BufferAttribute;
   a: THREE.BufferAttribute;
   e: THREE.BufferAttribute;
+  orbitType: THREE.BufferAttribute;
   i: THREE.BufferAttribute;
   om: THREE.BufferAttribute;
   ma: THREE.BufferAttribute;
@@ -156,6 +157,7 @@ export class KeplerParticles {
 
       a: new THREE.BufferAttribute(new Float32Array(particleCount), 1),
       e: new THREE.BufferAttribute(new Float32Array(particleCount), 1),
+      orbitType: new THREE.BufferAttribute(new Uint8Array(particleCount), 1),
       i: new THREE.BufferAttribute(new Float32Array(particleCount), 1),
       om: new THREE.BufferAttribute(new Float32Array(particleCount), 1),
       ma: new THREE.BufferAttribute(new Float32Array(particleCount), 1),
@@ -225,7 +227,10 @@ export class KeplerParticles {
     attributes.wBar.set([ephem.get('wBar', 'rad')], offset);
     attributes.q.set([ephem.get('q')], offset);
 
-    if (Orbit.getOrbitType(ephem) === OrbitType.PARABOLIC) {
+    // Classify before rounding the eccentricity to a shader float.
+    const orbitType = Orbit.getOrbitType(ephem);
+    attributes.orbitType.setX(offset, orbitType);
+    if (orbitType === OrbitType.PARABOLIC) {
       attributes.a0.set([getA0(ephem, this.options.jd || 0)], offset);
     } else {
       attributes.M.set([getM(ephem, this.options.jd || 0)], offset);
@@ -319,7 +324,7 @@ export class KeplerParticles {
       const ephem = this.elements[i];
 
       let M, a0;
-      if (Orbit.getOrbitType(ephem) === OrbitType.PARABOLIC) {
+      if (this.attributes.orbitType.getX(i) === OrbitType.PARABOLIC) {
         a0 = getA0(ephem, jd);
         M = 0;
       } else {

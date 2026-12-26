@@ -87,13 +87,18 @@
         white.needsUpdate = true;
         particles.get3jsObjects()[0].material.uniforms.particleTexture.value =
           white;
-        for (const [name, e] of [
+        for (const [name, e, q = 1] of [
           ['elliptical', 0.3],
+          ['high-eccentricity ellipse', 0.95, 0.1],
+          // These round across the orbit type boundaries in a Float32Array.
+          ['ellipse just below 0.999', 0.998999999, 0.002],
           ['near-parabolic', 1.0],
+          ['just below 1.2', 1.19999999],
+          ['hyperbolic at 1.2', 1.2],
           ['hyperbolic', 1.8],
         ]) {
           const ephem = new Spacekit.Ephem({
-            q: 1,
+            q,
             e,
             i: 0.2,
             om: 0.3,
@@ -107,6 +112,8 @@
             particleSize: 7,
             color: 0x80c040,
           });
+          // Measure only this particle, even if the driver clamps point size to 1.
+          particles.get3jsObjects()[0].geometry.setDrawRange(index, 1);
           for (const time of [jd, jd + 10]) {
             particles.update(time);
             render();

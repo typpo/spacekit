@@ -21,4 +21,4 @@ for star in lib:
     v = float(star['V'])
     entries.append('[%f,%f,%d,%f]' % (ra, dec, k, v))
 
-print '[%s]' % ',\n'.join(entries)
+print('[%s]' % ',\n'.join(entries))
